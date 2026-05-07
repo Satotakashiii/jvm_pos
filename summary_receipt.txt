@@ -1,0 +1,122 @@
+void _showReceipt() {
+  double total = _calculateTotal();
+  TextEditingController cashCtrl = TextEditingController();
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+    ),
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          left: 20,
+          right: 20,
+          top: 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // --- RECEIPT HEADER ---
+          const Text("GILBERT FRUIT MARKET",
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22, letterSpacing: 1.2)),
+          const Text("123 Market St. Concepcion, Tarlac", style: TextStyle(fontSize: 12)),
+          const Text("------------------------------------------", style: TextStyle(color: Colors.grey)),
+          const Text("OFFICIAL RECEIPT", style: TextStyle(fontWeight: FontWeight.w500)),
+          const SizedBox(height: 10),
+
+          // --- ITEM LIST ---
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: _cart.entries.map((e) {
+                final p = _products.firstWhere((prod) => prod['id'] == e.key);
+                
+                // Realistic Display: No decimals for pieces, 2 decimals for kg
+                String qtyDisplay = p['unit'] == 'pcs' 
+                    ? e.value.toInt().toString() 
+                    : e.value.toStringAsFixed(2);
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text("${p['name']} ($qtyDisplay ${p['unit']})",
+                            style: const TextStyle(fontFamily: 'monospace', fontSize: 14)),
+                      ),
+                      Text("₱${(e.value * p['price']).toStringAsFixed(2)}",
+                          style: const TextStyle(fontFamily: 'monospace', fontSize: 14)),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+
+          const Text("------------------------------------------", style: TextStyle(color: Colors.grey)),
+          
+          // --- TOTALS ---
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text("TOTAL AMOUNT:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              Text("₱${total.toStringAsFixed(2)}",
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green)),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          // --- CURVY CASH INPUT ---
+          TextField(
+            controller: cashCtrl,
+            keyboardType: TextInputType.number,
+            style: const TextStyle(fontSize: 18),
+            decoration: InputDecoration(
+              labelText: "Cash Received",
+              prefixIcon: const Icon(Icons.payments, color: Colors.green),
+              filled: true,
+              fillColor: Colors.grey[100],
+              border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(25.0),
+                  borderSide: BorderSide.none),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(25.0),
+                  borderSide: const BorderSide(color: Colors.green, width: 2)),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // --- FINALIZE BUTTON ---
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 55),
+              backgroundColor: const Color(0xFF2E7D32),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+              elevation: 4,
+            ),
+            onPressed: () {
+              double cash = double.tryParse(cashCtrl.text) ?? 0;
+              if (cash < total) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Insufficient Cash Amount!")));
+                return;
+              }
+              _completeSale(total, cash);
+              Navigator.pop(ctx);
+            },
+            child: const Text("PRINT & FINALIZE",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          ),
+          const SizedBox(height: 10),
+          const Text("Thank you for shopping at Gilbert's!",
+              style: TextStyle(fontStyle: FontStyle.italic, color: Colors.grey, fontSize: 12)),
+        ],
+      ),
+    ),
+  );
+}
