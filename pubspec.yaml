@@ -38,6 +38,17 @@ dependencies:
   path: ^1.9.0
   sqflite_common_ffi: ^2.3.3
   sqlite3_flutter_libs: ^0.5.24
+  #image_picker: ^1.2.2
+  #file_selector: ^1.0.3
+
+  file_selector: ^1.0.1
+  file_selector_windows: ^0.9.3    # explicit Windows support
+  file_picker: ^8.0.0   
+
+  supabase_flutter: ^2.5.0  # Supabase client
+  google_sign_in: ^6.2.1    # Google Sign-In
+  url_launcher: ^6.3.0      # Needed for desktop OAuth flows           # fallback for all platforms
+  google_sign_in_dartio: ^0.3.0
 
 dev_dependencies:
   flutter_test:
@@ -49,6 +60,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -60,6 +72,16 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/jvm_icon.png
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  image_path: "assets/jvm_icon.png" # Path to your new icon file
+# ADD THIS FOR WINDOWS:
+  windows:
+    generate: true
+    image_path: "assets/jvm_icon.png"
 
   # To add assets to your application, add an assets section, like this:
   # assets:
